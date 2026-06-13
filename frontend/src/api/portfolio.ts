@@ -22,14 +22,8 @@ export async function fetchPortfolios(): Promise<Portfolio[]> {
 }
 
 export async function fetchPortfolioById(id: string): Promise<Portfolio> {
-  try {
-    const res = await request<ApiEnvelope<Portfolio> | Portfolio>(`${apiPaths.portfolios}/${id}`);
-    return unwrap(res);
-  } catch {
-    const found = mockPortfolios.find((p) => p.id === id);
-    if (!found) throw new Error('Portfolio not found');
-    return found;
-  }
+  const res = await request<ApiEnvelope<Portfolio> | Portfolio>(`${apiPaths.portfolios}/${id}`);
+  return unwrap(res);
 }
 
 export async function createPortfolio(input: {
@@ -38,72 +32,36 @@ export async function createPortfolio(input: {
   coverUrl?: string;
   artworkId?: string;
 }): Promise<Portfolio> {
-  try {
-    const res = await request<ApiEnvelope<Portfolio> | Portfolio>(apiPaths.portfolios, {
-      method: 'POST',
-      body: JSON.stringify(input),
-    });
-    return unwrap(res);
-  } catch {
-    return {
-      id: crypto.randomUUID(),
-      userId: 'viewer-local',
-      artworkIds: input.artworkId ? [input.artworkId] : [],
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      name: input.name,
-      description: input.description,
-      coverUrl: input.coverUrl,
-    };
-  }
+  const res = await request<ApiEnvelope<Portfolio> | Portfolio>(apiPaths.portfolios, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+  return unwrap(res);
 }
 
 export async function updatePortfolio(
   id: string,
   input: Partial<Pick<Portfolio, 'name' | 'description' | 'coverUrl'>>,
 ): Promise<Portfolio> {
-  try {
-    const res = await request<ApiEnvelope<Portfolio> | Portfolio>(`${apiPaths.portfolios}/${id}`, {
-      method: 'PATCH',
-      body: JSON.stringify(input),
-    });
-    return unwrap(res);
-  } catch {
-    return { id, userId: 'viewer-local', name: '', artworkIds: [], createdAt: '', updatedAt: '', ...input };
-  }
+  const res = await request<ApiEnvelope<Portfolio> | Portfolio>(`${apiPaths.portfolios}/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(input),
+  });
+  return unwrap(res);
 }
 
 export async function deletePortfolio(id: string): Promise<void> {
-  try {
-    await request(`${apiPaths.portfolios}/${id}`, { method: 'DELETE' });
-  } catch {
-    void id;
-  }
+  await request(`${apiPaths.portfolios}/${id}`, { method: 'DELETE' });
 }
 
 export async function addArtworkToPortfolio(portfolioId: string, artworkId: string): Promise<Portfolio> {
-  try {
-    const res = await request<ApiEnvelope<Portfolio> | Portfolio>(
-      `${apiPaths.portfolios}/${portfolioId}/artworks/${artworkId}`,
-      { method: 'POST' },
-    );
-    return unwrap(res);
-  } catch {
-    return {
-      id: portfolioId,
-      userId: 'viewer-local',
-      name: '',
-      artworkIds: [artworkId],
-      createdAt: '',
-      updatedAt: '',
-    };
-  }
+  const res = await request<ApiEnvelope<Portfolio> | Portfolio>(
+    `${apiPaths.portfolios}/${portfolioId}/artworks/${artworkId}`,
+    { method: 'POST' },
+  );
+  return unwrap(res);
 }
 
 export async function removeArtworkFromPortfolio(portfolioId: string, artworkId: string): Promise<void> {
-  try {
-    await request(`${apiPaths.portfolios}/${portfolioId}/artworks/${artworkId}`, { method: 'DELETE' });
-  } catch {
-    void artworkId;
-  }
+  await request(`${apiPaths.portfolios}/${portfolioId}/artworks/${artworkId}`, { method: 'DELETE' });
 }
