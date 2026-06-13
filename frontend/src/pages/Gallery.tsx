@@ -28,6 +28,7 @@ export function Gallery() {
         <Link to="/gallery" className="font-display text-2xl">Atelier Index</Link>
         <nav className="flex gap-5 text-sm text-ink/70">
           <Link to="/gallery">画廊</Link>
+          <Link to="/portfolios">画夹</Link>
           <Link to="/studio">工作台</Link>
         </nav>
       </header>

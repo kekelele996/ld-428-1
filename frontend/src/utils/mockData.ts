@@ -1,4 +1,4 @@
-import { Artist, Artwork, Exhibition, Interaction } from '../types';
+import { Artist, Artwork, Exhibition, Interaction, Portfolio } from '../types';
 import { ArtistStatus, ArtworkStatus, ExhibitionStatus, ExhibitionType, InteractionType, Medium } from '../types/enums';
 
 export const artists: Artist[] = [
@@ -118,4 +118,25 @@ export const exhibitions: Exhibition[] = [
 export const interactions: Interaction[] = [
   { id: 'i-1', userId: 'viewer-1', targetType: 'Artwork', targetId: 'art-001', type: InteractionType.Comment, comment: '材料边缘处理很克制。', createdAt: '2026-06-02T10:00:00.000Z' },
   { id: 'i-2', userId: 'viewer-2', targetType: 'Artwork', targetId: 'art-001', type: InteractionType.Like, createdAt: '2026-06-03T12:00:00.000Z' },
+];
+
+export const portfolios: Portfolio[] = [
+  {
+    id: 'pf-001',
+    userId: 'viewer-api',
+    name: '城市记忆',
+    description: '记录城市空间与材料记忆的作品合集',
+    artworkIds: ['art-001'],
+    createdAt: '2026-05-20T08:00:00.000Z',
+    updatedAt: '2026-06-10T14:00:00.000Z',
+  },
+  {
+    id: 'pf-002',
+    userId: 'viewer-api',
+    name: '夜间光影',
+    description: '围绕夜间灯光与人工景观的作品',
+    artworkIds: ['art-002'],
+    createdAt: '2026-06-01T10:00:00.000Z',
+    updatedAt: '2026-06-12T16:00:00.000Z',
+  },
 ];
