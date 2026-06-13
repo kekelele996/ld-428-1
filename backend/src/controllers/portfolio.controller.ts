@@ -1,5 +1,6 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 
+import type { Portfolio } from '../models/portfolio.schema';
 import { PortfolioService } from '../services/portfolio.service';
 import { ok } from '../utils/response';
 
@@ -18,13 +19,13 @@ export class PortfolioController {
   }
 
   @Post()
-  async create(@Body() body: Record<string, unknown>) {
-    return ok(await this.portfolioService.create(body as Partial<import('../models/portfolio.schema').Portfolio>));
+  async create(@Body() body: Partial<Portfolio> & { artworkId?: string }) {
+    return ok(await this.portfolioService.create(body));
   }
 
   @Patch(':id')
-  async update(@Param('id') id: string, @Body() body: Record<string, unknown>) {
-    return ok(await this.portfolioService.update(id, body as Partial<import('../models/portfolio.schema').Portfolio>));
+  async update(@Param('id') id: string, @Body() body: Partial<Portfolio>) {
+    return ok(await this.portfolioService.update(id, body));
   }
 
   @Delete(':id')

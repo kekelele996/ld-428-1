@@ -21,8 +21,11 @@ export function AddToPortfolioModal({ artworkId, open, onClose }: AddToPortfolio
 
   const handleCreateAndAdd = async () => {
     if (!newName.trim()) return;
-    const created = await addPortfolio({ name: newName.trim(), description: newDesc.trim() || undefined });
-    await addArtwork(created.id, artworkId);
+    await addPortfolio({
+      name: newName.trim(),
+      description: newDesc.trim() || undefined,
+      artworkId,
+    });
     setNewName('');
     setNewDesc('');
     setShowCreate(false);

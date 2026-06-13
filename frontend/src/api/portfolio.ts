@@ -3,10 +3,19 @@ import type { Portfolio } from '../types/portfolio';
 import { portfolios as mockPortfolios } from '../utils/mockData';
 import { request } from '../utils/request';
 
+interface ApiEnvelope<T> {
+  data: T;
+  message?: string;
+}
+
+function unwrap<T>(res: ApiEnvelope<T> | T): T {
+  return (res as ApiEnvelope<T>).data !== undefined ? (res as ApiEnvelope<T>).data : (res as T);
+}
+
 export async function fetchPortfolios(): Promise<Portfolio[]> {
   try {
-    const res = await request<{ data: Portfolio[] }>(apiPaths.portfolios);
-    return Array.isArray(res as unknown) ? (res as Portfolio[]) : (res as { data: Portfolio[] }).data;
+    const res = await request<ApiEnvelope<Portfolio[]> | Portfolio[]>(apiPaths.portfolios);
+    return unwrap(res);
   } catch {
     return mockPortfolios;
   }
@@ -14,8 +23,8 @@ export async function fetchPortfolios(): Promise<Portfolio[]> {
 
 export async function fetchPortfolioById(id: string): Promise<Portfolio> {
   try {
-    const res = await request<{ data: Portfolio }>(`${apiPaths.portfolios}/${id}`);
-    return (res as { data: Portfolio }).data ?? (res as Portfolio);
+    const res = await request<ApiEnvelope<Portfolio> | Portfolio>(`${apiPaths.portfolios}/${id}`);
+    return unwrap(res);
   } catch {
     const found = mockPortfolios.find((p) => p.id === id);
     if (!found) throw new Error('Portfolio not found');
@@ -23,26 +32,42 @@ export async function fetchPortfolioById(id: string): Promise<Portfolio> {
   }
 }
 
-export async function createPortfolio(input: { name: string; description?: string; coverUrl?: string }): Promise<Portfolio> {
+export async function createPortfolio(input: {
+  name: string;
+  description?: string;
+  coverUrl?: string;
+  artworkId?: string;
+}): Promise<Portfolio> {
   try {
-    const res = await request<{ data: Portfolio }>(apiPaths.portfolios, { method: 'POST', body: JSON.stringify(input) });
-    return (res as { data: Portfolio }).data ?? (res as Portfolio);
+    const res = await request<ApiEnvelope<Portfolio> | Portfolio>(apiPaths.portfolios, {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+    return unwrap(res);
   } catch {
     return {
       id: crypto.randomUUID(),
       userId: 'viewer-local',
-      artworkIds: [],
+      artworkIds: input.artworkId ? [input.artworkId] : [],
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
-      ...input,
+      name: input.name,
+      description: input.description,
+      coverUrl: input.coverUrl,
     };
   }
 }
 
-export async function updatePortfolio(id: string, input: Partial<Pick<Portfolio, 'name' | 'description' | 'coverUrl'>>): Promise<Portfolio> {
+export async function updatePortfolio(
+  id: string,
+  input: Partial<Pick<Portfolio, 'name' | 'description' | 'coverUrl'>>,
+): Promise<Portfolio> {
   try {
-    const res = await request<{ data: Portfolio }>(`${apiPaths.portfolios}/${id}`, { method: 'PATCH', body: JSON.stringify(input) });
-    return (res as { data: Portfolio }).data ?? (res as Portfolio);
+    const res = await request<ApiEnvelope<Portfolio> | Portfolio>(`${apiPaths.portfolios}/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(input),
+    });
+    return unwrap(res);
   } catch {
     return { id, userId: 'viewer-local', name: '', artworkIds: [], createdAt: '', updatedAt: '', ...input };
   }
@@ -58,10 +83,20 @@ export async function deletePortfolio(id: string): Promise<void> {
 
 export async function addArtworkToPortfolio(portfolioId: string, artworkId: string): Promise<Portfolio> {
   try {
-    const res = await request<{ data: Portfolio }>(`${apiPaths.portfolios}/${portfolioId}/artworks/${artworkId}`, { method: 'POST' });
-    return (res as { data: Portfolio }).data ?? (res as Portfolio);
+    const res = await request<ApiEnvelope<Portfolio> | Portfolio>(
+      `${apiPaths.portfolios}/${portfolioId}/artworks/${artworkId}`,
+      { method: 'POST' },
+    );
+    return unwrap(res);
   } catch {
-    return { id: portfolioId, userId: 'viewer-local', name: '', artworkIds: [artworkId], createdAt: '', updatedAt: '' };
+    return {
+      id: portfolioId,
+      userId: 'viewer-local',
+      name: '',
+      artworkIds: [artworkId],
+      createdAt: '',
+      updatedAt: '',
+    };
   }
 }
 
